@@ -12,7 +12,7 @@ const marker = (view, id, part = 'row') => view.document.querySelector(
   `${owner}[data-owner-part="${part}"][data-session-id="${id}"]`,
 )
 
-// 宿主没有公开的行 ID, 此用例必须经过真实 React 的 key/props 和 portal 归属.
+// 普通行和悬浮卡片均由宿主槽位提供 sessionId, 不需要行键.
 test('同名分叉的行和悬浮卡片分别显示自己的状态, 重排与改名不串行', async t => {
   const view = await createHarness({ s1: 'active', s2: 'done' })
   t.after(() => view.close())
@@ -43,6 +43,8 @@ test('同名分叉的行和悬浮卡片分别显示自己的状态, 重排与改
   assert.equal(marker(view, 's1', 'hover'), null)
   await view.render([renamed], { hover: true })
   assert.equal(marker(view, 's1', 'hover').getAttribute('data-status-key'), 'paused')
+  // 宿主卸载槽位组件, 插件自行清理行内标记.
+  await view.render([])
   view.disposePlugin()
   await view.flush()
   assert.equal(view.document.querySelectorAll(owner).length, 0)

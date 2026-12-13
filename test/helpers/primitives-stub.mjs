@@ -8,7 +8,7 @@
  * 替身用调用方给的 react 实例建元素, 保证和 bundle 拿到的是同一份 react
  * (测试里既有真实 React, 也有 hooks mock).
  */
-export const PRIMITIVES_MODULE = '@deepseek-ai/dsh-client-ui-primitives'
+export const PRIMITIVES_MODULE = '@deepseek-ai/dsh-client-ui-primitives/client'
 
 /** 用给定 react 造一套替身组件. */
 export function createPrimitivesStub(react) {

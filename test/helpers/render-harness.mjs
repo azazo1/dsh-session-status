@@ -66,6 +66,7 @@ export async function createHarness(initialStatuses = {}) {
   }
   window.__ModuleLoader__ = { load({ factory }) { bundle = factory(name => {
     if (name === 'react') return React
+    if (name === 'react-dom') return { createPortal }
     if (name === PRIMITIVES_MODULE) return createPrimitivesStub(React)
     throw new Error(`未知依赖: ${name}`)
   }) } }
@@ -79,6 +80,8 @@ export async function createHarness(initialStatuses = {}) {
     fetch: fetchStub,
   })
   let headerRenderer = null
+  let rowRenderer = null
+  let hoverRenderer = null
   let settingsRenderer = null
   const scopeApi = {
     getSnapshot: () => scope,
@@ -95,6 +98,8 @@ export async function createHarness(initialStatuses = {}) {
     slots: {
       inject(name, fn) {
         const registration = fn()
+        if (name === 'sidebar.workspaces.session.row.action') rowRenderer = registration.renderer
+        if (name === 'sidebar.session.row.hover') hoverRenderer = registration.renderer
         if (name === 'conversation.session.header.utilities') headerRenderer = registration.renderer
         if (name === 'plugins.bundle.config') settingsRenderer = registration.renderer
         return () => {}
@@ -106,30 +111,33 @@ export async function createHarness(initialStatuses = {}) {
 
   function HoverCard({ anchor, content, open, id, copied }) {
     return React.createElement('span', null, anchor, open && createPortal(
-      React.createElement('div', { role: 'button', style: { left: 10, top: 20 }, 'data-card': id },
-        copied ? React.createElement('span', null, 'copied') : content), document.body))
+      React.createElement('span', null,
+        React.createElement('div', { role: 'button', 'data-card': id },
+          copied ? React.createElement('span', null, 'copied') : content)), document.body))
   }
 
   function SessionNodeItem({ node, hover, copied }) {
     const anchor = React.createElement('div', { role: 'treeitem', 'aria-selected': false, 'data-row': node.id,
       onClick: () => { rowClicks.push(node.id) } },
       React.createElement('span', { className: 'slot' }),
-      React.createElement('span', null, node.displayTitle),
-      React.createElement('span', null, '7d'))
+      React.createElement('span', null, React.createElement('span', null, node.displayTitle)),
+      React.createElement('span', null, React.createElement('span', null, '7d')),
+      !node.blank && React.createElement('span', null, React.createElement(rowRenderer, { sessionId: node.id })))
     return React.createElement(HoverCard, { anchor, open: hover, id: node.id, copied,
       content: React.createElement('div', null,
         React.createElement('div', null, node.displayTitle),
+        React.createElement(hoverRenderer, { sessionId: node.id }),
         React.createElement('div', null, 'idle')),
     })
   }
 
   function SearchResultItem({ result }) {
-    return React.createElement('button', { role: 'treeitem', 'aria-selected': false, 'data-row': result.id,
+    return React.createElement('div', { role: 'treeitem', 'aria-selected': false, 'data-row': result.id,
       onClick: () => { rowClicks.push(result.id) } },
       React.createElement('span', null,
         React.createElement('span', { className: 'slot' }),
         React.createElement('span', null, result.displayTitle)),
-      React.createElement('span', null, 'workspace'))
+      React.createElement('span', null, React.createElement('span', null, 'workspace')))
   }
 
   async function flush() {
@@ -152,7 +160,7 @@ export async function createHarness(initialStatuses = {}) {
     setWriteOk(ok) { writeOk = ok === true },
     /** 派发一次会冒泡的真实点击, 用来验证行点击是否被插件节点阻断. */
     click(element) {
-      element.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true }))
+      act(() => { element.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true })) })
     },
     /** 同上, 但包在 act 里: 点击会触发 React state (例如开合 pill 的下拉). */
     async clickAct(element) {
@@ -162,11 +170,13 @@ export async function createHarness(initialStatuses = {}) {
       await flush()
     },
     keydown(element, key) {
-      element.dispatchEvent(new window.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+      act(() => { element.dispatchEvent(new window.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })) })
     },
     /** 返回 dispatchEvent 的结果: false 表示插件压掉了浏览器右键菜单. */
     contextmenu(element) {
-      return element.dispatchEvent(new window.MouseEvent('contextmenu', { bubbles: true, cancelable: true }))
+      const event = new window.MouseEvent('contextmenu', { bubbles: true, cancelable: true })
+      act(() => { element.dispatchEvent(event) })
+      return !event.defaultPrevented
     },
     /** 某条路由上最后一次请求 (没有则返回 null). */
     lastRequest(suffix) {
@@ -189,22 +199,24 @@ export async function createHarness(initialStatuses = {}) {
           settings ? React.createElement('div', { 'data-plugin-config': '' },
             React.createElement(settingsRenderer, { view: 'page' })) : null))
       })
-      for (const listener of listListeners) listener()
+      await act(async () => { for (const listener of listListeners) listener() })
       await flush()
     },
     async statuses(next) {
       statuses = next
-      for (const callback of intervals) callback()
+      await act(async () => { for (const callback of intervals) callback() })
       await flush()
     },
     async notify() {
-      for (const listener of scopeListeners) listener()
-      for (const listener of listListeners) listener()
+      await act(async () => {
+        for (const listener of scopeListeners) listener()
+        for (const listener of listListeners) listener()
+      })
       await flush()
     },
     async unready() {
       list = { ...list, phase: 'pending' }
-      for (const listener of listListeners) listener()
+      await act(async () => { for (const listener of listListeners) listener() })
       await flush()
     },
     flush,
