@@ -21,7 +21,7 @@ dsh plugin --profile web add azazo1/dsh-session-status
 
 桌面端装进 `desktop` profile. 它由 Electron 应用独占管理, `dsh plugin` 会拒绝 `--profile desktop`, 所以要用应用内的插件管理器: 在插件页的安装入口填上面命令里对应的包名或本地目录. 装上后重启应用, 窗口刷新一次.
 
-要求 DSH `^0.3.0-rc.1` 和 React 19, 开发依赖固定为 DSH `0.3.0-rc.1`.
+要求 DSH `^0.4.0-rc.1` 和 React 19, 开发依赖固定为 DSH `0.4.0-rc.1`.
 
 web 与 desktop 两个 profile 跑的是同一套 Web 应用, 桌面端只是多起一个 Host 子进程并给 `<html>` 打上平台标记, 所以同一份包在两边通用, 不需要分别构建.
 

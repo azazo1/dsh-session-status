@@ -29,21 +29,21 @@
     "cordis"
   ],
   "peerDependencies": {
-    "@deepseek-ai/cordis": "~4.2.0",
-    "@deepseek-ai/dsh-client-ui-primitives": "^0.3.0-rc.1",
-    "@deepseek-ai/dsh-settings": "^0.3.0-rc.1",
-    "@deepseek-ai/dsh-storage-domain": "^0.3.0-rc.1",
+    "@deepseek-ai/cordis": "~4.3.0",
+    "@deepseek-ai/dsh-client-ui-primitives": "^0.4.0-rc.1",
+    "@deepseek-ai/dsh-settings": "^0.4.0-rc.1",
+    "@deepseek-ai/dsh-storage-domain": "^0.4.0-rc.1",
     "@deepseek-ai/schemastery": "^3.0.0"
   },
-  "engines": { "dsh": "^0.3.0-rc.1" },
+  "engines": { "dsh": "^0.4.0-rc.1" },
   "dependencies": {
     "zod": "^4.4.3"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "~4.2.0",
-    "@deepseek-ai/dsh-client-ui-primitives": "0.3.0-rc.1",
-    "@deepseek-ai/dsh-settings": "0.3.0-rc.1",
-    "@deepseek-ai/dsh-storage-domain": "0.3.0-rc.1",
+    "@deepseek-ai/cordis": "~4.3.0",
+    "@deepseek-ai/dsh-client-ui-primitives": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-settings": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-storage-domain": "0.4.0-rc.1",
     "jsdom": "^26.1.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
